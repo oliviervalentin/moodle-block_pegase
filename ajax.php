@@ -38,7 +38,6 @@ try {
     $api = new \block_pegase\api();
 
     switch ($action) {
-
         // Search formations by keyword.
         case 'search':
             $keyword    = required_param('keyword', PARAM_TEXT);
@@ -83,7 +82,6 @@ try {
         default:
             throw new \moodle_exception('invalidaction', 'block_pegase');
     }
-
 } catch (\moodle_exception $e) {
     echo json_encode(['success' => false, 'error' => $e->getMessage()]);
 } catch (\Exception $e) {
