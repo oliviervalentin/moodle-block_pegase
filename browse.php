@@ -114,7 +114,7 @@ if ($action === 'confirm' && $confirmed && !empty($code_ec) && !empty($periode))
     );
 }
 
-$ajax_url = new moodle_url('/blocks/pegase/ajax.php');
+$ajaxurl = new moodle_url('/blocks/pegase/ajax.php');
 $sesskey  = sesskey();
 
 echo $OUTPUT->header();
@@ -212,7 +212,7 @@ echo html_writer::tag(
 </div>
 
 <script>
-const AJAX_URL = '<?php echo $ajax_url; ?>';
+const AJAX_URL = '<?php echo $ajaxurl; ?>';
 const SESSKEY  = '<?php echo $sesskey; ?>';
 
 // Specific helper functions for this page.
