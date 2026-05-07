@@ -26,8 +26,11 @@ namespace block_pegase;
 
 defined('MOODLE_INTERNAL') || die();
 
+/**
+ * Main API class for PEGASE integration.
+ * Handles authentication, API calls and business logic for both CHC and ODF APIs.
+ */
 class api {
-
     /** @var string CAS auth URL */
     private string $authurl;
 
@@ -58,15 +61,12 @@ class api {
         $this->username = get_config('block_pegase', 'username');
         $this->password = get_config('block_pegase', 'password');
 
-        if (empty($this->authurl) || empty($this->apiurl) || empty($this->odfurl)
-                || empty($this->username) || empty($this->password)) {
+        if (empty($this->authurl) || empty($this->apiurl) || empty($this->odfurl) || empty($this->username) || empty($this->password)) {
             throw new \moodle_exception('invalidtoken', 'block_pegase');
         }
     }
 
-    // =========================================================================
-    // AUTHENTICATION
-    // =========================================================================
+    // Authentication and low-level API call methods.
 
     /**
      * Retrieves a Bearer token from PEGASE CAS.
@@ -83,7 +83,7 @@ class api {
             return $this->token;
         }
 
-        $post_fields = 'username=' . urlencode($this->username)
+        $postfields = 'username=' . urlencode($this->username)
                      . '&password=' . urlencode($this->password)
                      . '&token=true';
 
@@ -91,7 +91,7 @@ class api {
         curl_setopt_array($ch, [
             CURLOPT_URL            => $this->authurl,
             CURLOPT_POST           => true,
-            CURLOPT_POSTFIELDS     => $post_fields,
+            CURLOPT_POSTFIELDS     => $postfields,
             CURLOPT_RETURNTRANSFER => true,
             CURLOPT_HEADER         => true,
             CURLOPT_SSL_VERIFYPEER => false,
@@ -110,10 +110,10 @@ class api {
         }
 
         $httpcode    = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-        $header_size = curl_getinfo($ch, CURLINFO_HEADER_SIZE);
+        $headersize = curl_getinfo($ch, CURLINFO_HEADER_SIZE);
         curl_close($ch);
 
-        $body = trim(substr($response, $header_size));
+        $body = trim(substr($response, $headersize));
 
         if ($httpcode !== 201 || empty($body)) {
             throw new \moodle_exception('invalidtoken', 'block_pegase');
@@ -123,9 +123,7 @@ class api {
         return $this->token;
     }
 
-    // =========================================================================
-    // CHC API CALLS
-    // =========================================================================
+    // CHC api call method — used by all business methods to perform authenticated requests.
 
     /**
      * Performs an authenticated GET request to the CHC API.
@@ -181,9 +179,7 @@ class api {
         return $data;
     }
 
-    // =========================================================================
-    // ODF API CALLS
-    // =========================================================================
+    // ODF API calls are separate because they use a different base URL and may have different auth or error handling in the future.
 
     /**
      * Performs an authenticated GET request to the ODF API.
@@ -238,9 +234,7 @@ class api {
         return $data;
     }
 
-    // =========================================================================
-    // BUSINESS METHODS — CHC
-    // =========================================================================
+    // CHC API business methods.
 
     /**
      * Retrieves students enrolled in an EC for a given period.
@@ -258,7 +252,6 @@ class api {
      * @throws \moodle_exception
      */
     public function get_apprenants(string $code_structure, string $code_periode, string $code_ec): array {
-
         $endpoint = '/objet-formation/'
                   . urlencode($code_structure) . '/'
                   . urlencode($code_periode) . '/'
@@ -272,7 +265,7 @@ class api {
         $object_type_label = '';
 
         foreach ($data as $group) {
-            // Retrieve training object info from first group
+            // Retrieve training object info from first group.
             if (empty($title) && !empty($group['objetFormation'])) {
                 $title             = $group['objetFormation']['libelleLong'] ?? '';
                 $object_type       = $group['objetFormation']['typeObjetFormation']['code'] ?? '';
@@ -281,7 +274,7 @@ class api {
 
             if (!empty($group['listeApprenants'])) {
                 foreach ($group['listeApprenants'] as $student) {
-                    // Deduplicate by student code
+                    // Deduplicate by student code.
                     $students[$student['codeApprenant']] = $student;
                 }
             }
@@ -307,9 +300,7 @@ class api {
         return true;
     }
 
-    // =========================================================================
-    // BUSINESS METHODS — ODF
-    // =========================================================================
+    // ODF API business methods.
 
     /**
      * Searches for training programs matching a keyword.
@@ -318,19 +309,19 @@ class api {
      * @param string $code_structure  Establishment code
      * @param string $keyword         Search keyword (code or label)
      * @param int    $page            Page number (default 0)
-     * @param int    $page_size       Results per page (default 20)
-     * @return array {items, total_elements, total_pages, page}
+     * @param int    $pagesize       Results per page (default 20)
+     * @return array {items, total_elements, totalpages, page}
      * @throws \moodle_exception
      */
-    public function search_formations(string $code_structure, string $keyword, string $espace_id = '', int $page = 0, int $page_size = 20): array {
+    public function search_formations(string $code_structure, string $keyword, string $espace_id = '', int $page = 0, int $pagesize = 20): array {
 
-        // DO NOT USE http_build_query() for multiple same-name params
+        // DO NOT USE http_build_query() for multiple same-name params.
         $params = 'page=' . $page
-            . '&taille=' . $page_size
+            . '&taille=' . $pagesize
             . '&r=' . urlencode($keyword)
-            . '&typeObjetMaquette=FORMATION';  // FORMATION, not OBJET-FORMATION !!!!!!!!!!!!!!!!!
+            . '&typeObjetMaquette=FORMATION';
 
-        // Filter by period UUID if provided
+        // Filter by period UUID if provided.
         if (!empty($espace_id)) {
             $params .= '&espace=' . urlencode($espace_id);
         }
@@ -339,10 +330,10 @@ class api {
         $data     = $this->call_odf($endpoint);
 
         return [
-            'items'          => $data['items']        ?? [],
+            'items' => $data['items'] ?? [],
             'total_elements' => $data['totalElements'] ?? 0,
-            'total_pages'    => $data['totalPages']    ?? 0,
-            'page'           => $data['page']          ?? 0,
+            'totalpages' => $data['totalPages'] ?? 0,
+            'page' => $data['page'] ?? 0,
         ];
     }
 
@@ -365,14 +356,21 @@ class api {
         return $data['racine'] ?? [];
     }
 
+    /**
+     * Retrieves all periods (espaces) of structure.
+     * Calls: /etablissement/{codeStructure}/espaces?type=PERIODE
+     *
+     * @param string $code_structure Establishment code
+     * @return array List of periods with id, code, label and year
+     * @throws \moodle_exception
+     */
     public function get_espaces(string $code_structure): array {
-
         $periods  = [];
         $page     = 0;
         $per_page = 50;
 
         do {
-            // Use API filters directly
+            // Use API filters directly.
             $params   = 'page=' . $page
                     . '&taille=' . $per_page
                     . '&type=PERIODE'
@@ -383,22 +381,19 @@ class api {
 
             foreach ($data['items'] ?? [] as $item) {
                 $periods[] = [
-                    'id'      => $item['id'],      // UUID — needed for browse search
-                    'code'    => $item['code'],    // PERIODE-25-26 — needed for CHC API
+                    'id'      => $item['id'],
+                    'code'    => $item['code'],
                     'libelle' => $item['libelleLong'] ?? $item['libelle'] ?? $item['code'],
                     'annee'   => $item['anneeUniversitaire'] ?? 0,
                 ];
             }
 
-            $total_pages = $data['totalPages'] ?? 1;
+            $totalpages = $data['totalPages'] ?? 1;
             $page++;
+        } while ($page < $totalpages);
 
-        } while ($page < $total_pages);
-
-        // Most recent first
+        // Most recent first.
         usort($periods, fn($a, $b) => $b['annee'] <=> $a['annee']);
-
         return $periods;
     }
-
 }
