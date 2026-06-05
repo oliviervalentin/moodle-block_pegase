@@ -77,3 +77,5 @@ $string['searchplaceholder']    = 'Ex: Droit pénal, Informatique...';
 $string['addcohort']            = 'Ajouter une matière PEGASE';
 $string['backtocourse']         = 'Retour au cours';
 $string['alreadyenrolled']      = 'Cette matière est déjà inscrite dans ce cours.';
+
+$string['instancedeleted']      = 'Méthode d\'inscription PEGASE supprimée avec succès.';

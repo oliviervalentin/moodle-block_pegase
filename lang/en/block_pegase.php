@@ -77,3 +77,5 @@ $string['searchplaceholder']    = 'Ex: Criminal law, Computer science...';
 $string['addcohort']            = 'Add a PEGASE course';
 $string['backtocourse']         = 'Back to course';
 $string['alreadyenrolled']      = 'This course is already enrolled in this class.';
+
+$string['instancedeleted']      = 'PEGASE enrolment method deleted successfully.';
