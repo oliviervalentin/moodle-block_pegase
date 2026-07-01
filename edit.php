@@ -198,7 +198,6 @@ if (!empty($error)) {
                        id="code_ec"
                        class="form-control w-auto"
                        value="<?php echo s($code_ec); ?>"
-                       placeholder="ex: Y4SDU513"
                        required>
                 <div class="form-text">
                     <?php echo get_string('codeec_help', 'block_pegase'); ?>
@@ -223,7 +222,7 @@ if ($search_done) {
     if (!empty($title)) {
         echo html_writer::tag(
             'h3',
-            s($code_ec) . ' — ' . s($title),
+            s($code_ec) . ' - ' . s($title),
             ['class' => 'mt-4']
         );
     }

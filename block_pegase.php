@@ -129,7 +129,7 @@ class block_pegase extends block_base {
                 $html .= '<div class="d-flex justify-content-between align-items-start">';
                 $html .= '<div>';
                 $html .= '<strong>' . s($instance->customchar1) . '</strong>';
-                $html .= ' — ' . s($instance->customchar2);
+                $html .= ' - ' . s($instance->customchar2);
                 $html .= '<br><small class="text-muted">' . s($instance->customchar3) . '</small>';
                 $html .= '<br><small>' . $count . ' ' . get_string('students', 'block_pegase') . '</small>';
                 $html .= '</div>';

@@ -77,5 +77,8 @@ $string['searchplaceholder']    = 'Ex: Criminal law, Computer science...';
 $string['addcohort']            = 'Add a PEGASE course';
 $string['backtocourse']         = 'Back to course';
 $string['alreadyenrolled']      = 'This course is already enrolled in this class.';
+$string['formationsfound']      = 'formation(s) found';
+$string['totalformations']      = 'on a total of';
+$string['refinesearch']        = 'Refine your search to see more results.';
 
 $string['instancedeleted']      = 'PEGASE enrolment method deleted successfully.';

@@ -55,7 +55,7 @@ $string['searchbycode']         = 'Rechercher par code matière';
 $string['browsetree']           = 'Parcourir l\'arborescence';
 $string['selectperiod']         = 'Année universitaire';
 $string['codeec']               = 'Code matière (EC)';
-$string['codeec_help']          = 'Saisissez le code EC tel qu\'il apparaît dans PEGASE (ex: Y4SDU513).';
+$string['codeec_help']          = 'Exemples de code : Y4SDU513 - Y4SDP7UL - Y4ELE333 - Y4SAA8U3 - Y4SDR2U2).';
 $string['searchstudents']       = 'Rechercher';
 $string['studentsfound']        = 'Étudiants trouvés';
 $string['nostudentsfound']      = 'Aucun étudiant trouvé pour ce cours et cette période.';
@@ -77,5 +77,8 @@ $string['searchplaceholder']    = 'Ex: Droit pénal, Informatique...';
 $string['addcohort']            = 'Ajouter une matière PEGASE';
 $string['backtocourse']         = 'Retour au cours';
 $string['alreadyenrolled']      = 'Cette matière est déjà inscrite dans ce cours.';
+$string['formationsfound']      = 'formation(s) trouvée(s)';
+$string['totalformations']      = 'sur un total de';
+$string['refinesearch']         = 'Affinez votre recherche pour plus de résultats.';
 
 $string['instancedeleted']      = 'Méthode d\'inscription PEGASE supprimée avec succès.';

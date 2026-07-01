@@ -211,11 +211,30 @@ echo html_writer::tag(
 
 </div>
 
+<?php
+// Before JS script, pass lang strings to JavaScript.
+$strings = [
+    'formationsfound'   => get_string('formationsfound', 'block_pegase'),
+    'totalformations'   => get_string('totalformations', 'block_pegase'),
+    'refinesearch'      => get_string('refinesearch', 'block_pegase'),
+    'nostudentsfound'   => get_string('nostudentsfound', 'block_pegase'),
+];
+?>
 <script>
 const AJAX_URL = '<?php echo $ajaxurl; ?>';
 const SESSKEY  = '<?php echo $sesskey; ?>';
+const LANG = <?php echo json_encode($strings); ?>;
 
 // Specific helper functions for this page.
+
+/** Scroll to the element with the given ID. */
+function scrollToElement(elementId) {
+    const el = document.getElementById(elementId);
+    if (!el) return;
+    const offset = 80; // hauteur approximative de la navbar Moodle
+    const top = el.getBoundingClientRect().top + window.scrollY - offset;
+    window.scrollTo({ top: top, behavior: 'smooth' });
+}
 
 /** Show a loading spinner inside the specified container. */
 function showSpinner(container) {
@@ -282,10 +301,10 @@ function renderSearchResults(result) {
         return;
     }
 
-    let html = '<p class="text-muted">' + result.items.length + ' formation(s) trouvée(s)';
+    let html = '<p class="text-muted">' + result.items.length + ' ' + LANG.formationsfound;
     if (result.total_elements > result.items.length) {
-        html += ' sur ' + result.total_elements
-              + ' — affinez votre recherche pour voir plus de résultats.';
+        html += ' ' + LANG.totalformations + ' ' + result.total_elements
+            + ' — ' + LANG.refinesearch;
     }
     html += '</p><div class="list-group">';
 
@@ -321,6 +340,9 @@ async function loadTree(btn) {
     document.getElementById('tree-formation-name').textContent = label;
     document.getElementById('students-card').classList.add('d-none');
     showSpinner('formation-tree');
+
+    // document.getElementById('tree-card').scrollIntoView({ behavior: 'smooth' });
+    scrollToElement('tree-card');
 
     try {
         const tree = await ajaxCall('tree', { formation_id });
@@ -418,7 +440,8 @@ async function loadStudents(code_ec, label) {
     document.getElementById('students-ec-name').textContent = code_ec + ' — ' + label;
     document.getElementById('confirm-form').classList.add('d-none');
     //('students-list');
-    document.getElementById('students-card').scrollIntoView({ behavior: 'smooth' });
+    // document.getElementById('students-card').scrollIntoView({ behavior: 'smooth' });
+    scrollToElement('students-card');
 
     try {
         const result = await ajaxCall('students', { code_ec, code_periode });
@@ -428,17 +451,47 @@ async function loadStudents(code_ec, label) {
     }
 }
 
-function renderStudents(result, code_ec, code_periode) {
+function renderStudents(result, code_ec, periode) {
     const students  = result.students || [];
     const container = document.getElementById('students-list');
 
     if (students.length === 0) {
-        container.innerHTML = '<div class="alert alert-warning">Aucun étudiant trouvé.</div>';
+        container.innerHTML = '<div class="alert alert-warning">' + LANG.nostudentsfound + '</div>';
         return;
     }
 
-    let matched = 0;
-    let html = '<p class="text-muted">' + students.length + ' étudiant(s) trouvé(s)</p>';
+    let matched   = 0;
+    let unmatched = 0;
+
+    students.forEach(s => {
+        if (s.moodle_account) matched++;
+        else unmatched++;
+    });
+
+    /////// TO DO : change  text to Moodle strings.
+
+    // Always show summary.
+    let html = '<div class="mb-3">';
+    html += '<p class="mb-1">'
+          + '<i class="fa fa-users me-1"></i>'
+          + '<strong>' + students.length + '</strong> étudiant(s) trouvé(s)  --  '
+          + '<span class="text-success"><i class="fa fa-check-circle me-1"></i>' + matched + ' compte(s) Moodle</span>  --  '
+          + '<span class="text-warning"><i class="fa fa-exclamation-triangle me-1"></i>' + unmatched + ' sans compte</span>'
+          + '</p>';
+
+    // Button to collapse results table.
+    html += '<button class="btn btn-sm btn-outline-secondary" type="button" '
+          + 'data-toggle="collapse" data-target="#students-table" '
+          + 'aria-expanded="false">'
+          + '<i class="fa fa-list me-1"></i>Afficher / masquer la liste détaillée'
+          + '</button>';
+    html += '</div>';
+
+    //// BOOTSTRAP 5 : change : + 'data-toggle="collapse" data-target="#students-table" '
+    //// TO THIS : + 'data-bs-toggle="collapse" data-bs-target="#students-table" '
+
+    // Default : table is collasped.
+    html += '<div class="collapse" id="students-table">';
     html += '<table class="table table-striped table-hover table-sm">';
     html += '<thead><tr>'
           + '<th>Code</th><th>Nom</th><th>Prénom</th><th>Compte Moodle</th>'
@@ -446,9 +499,9 @@ function renderStudents(result, code_ec, code_periode) {
 
     students.forEach(s => {
         const account = s.moodle_account
-            ? '<span class="text-success"><i class="fa fa-check-circle text-success"></i> ' + escapeHtml(s.moodle_name) + '</span>'
-            : '<span class="text-warning"><i class="fa fa-exclamation-triangle text-warning"></i> Aucun compte</span>';
-        if (s.moodle_account) matched++;
+            ? '<span class="text-success"><i class="fa fa-check-circle me-1"></i>' + escapeHtml(s.moodle_name) + '</span>'
+            : '<span class="text-warning"><i class="fa fa-exclamation-triangle me-1"></i>Aucun compte</span>';
+
         html += '<tr>'
               + '<td>' + escapeHtml(s.codeApprenant) + '</td>'
               + '<td>' + escapeHtml(s.nomFamille) + '</td>'
@@ -458,17 +511,15 @@ function renderStudents(result, code_ec, code_periode) {
     });
 
     html += '</tbody></table>';
-    html += '<p class="text-muted">'
-          + matched + ' compte(s) Moodle trouvé(s) sur '
-          + students.length + ' étudiant(s).</p>';
+    html += '</div>'; // fin collapse
 
     container.innerHTML = html;
 
-    // Show confirmation form
+    // Affiche le formulaire de confirmation
     document.getElementById('confirm-code-ec').value = code_ec;
-    document.getElementById('confirm-periode').value = code_periode;
+    document.getElementById('confirm-periode').value  = periode;
     document.getElementById('confirm-form').classList.remove('d-none');
-    document.getElementById('confirm-title').value = result.title || '';
+    document.getElementById('confirm-title').value = result.title || label;
 }
 </script>
 

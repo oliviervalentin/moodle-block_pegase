@@ -25,19 +25,19 @@
 defined('MOODLE_INTERNAL') || die();
 
 if ($hassiteconfig) {
-    $settings->add(new admin_setting_configtext(
-        'block_pegase/authurl',
-        get_string('authurl', 'block_pegase'),
-        get_string('authurl_desc', 'block_pegase'),
-        'https://authn-app.test-umlp.pc-scol.fr/cas/v1/tickets'
-    ));
+    // $settings->add(new admin_setting_configtext(
+    //     'block_pegase/authurl',
+    //     get_string('authurl', 'block_pegase'),
+    //     get_string('authurl_desc', 'block_pegase'),
+    //     'https://authn-app.test-umlp.pc-scol.fr/cas/v1/tickets'
+    // ));
 
-    $settings->add(new admin_setting_configtext(
-        'block_pegase/apiurl',
-        get_string('apiurl', 'block_pegase'),
-        get_string('apiurl_desc', 'block_pegase'),
-        'https://chc.test-umlp.pc-scol.fr/api/ext/chc/v1'
-    ));
+    // $settings->add(new admin_setting_configtext(
+    //     'block_pegase/apiurl',
+    //     get_string('apiurl', 'block_pegase'),
+    //     get_string('apiurl_desc', 'block_pegase'),
+    //     'https://chc.test-umlp.pc-scol.fr/api/ext/chc/v1'
+    // ));
 
     $settings->add(new admin_setting_configtext(
         'block_pegase/odfurl',
@@ -46,24 +46,24 @@ if ($hassiteconfig) {
         'https://odf.test-umlp.pc-scol.fr/api/odf/ext/v1'
     ));
 
-    $settings->add(new admin_setting_configtext(
-        'block_pegase/codestructure',
-        get_string('codestructure', 'block_pegase'),
-        get_string('codestructure_desc', 'block_pegase'),
-        'ETAB00'
-    ));
+    // $settings->add(new admin_setting_configtext(
+    //     'block_pegase/codestructure',
+    //     get_string('codestructure', 'block_pegase'),
+    //     get_string('codestructure_desc', 'block_pegase'),
+    //     'ETAB00'
+    // ));
 
-    $settings->add(new admin_setting_configtext(
-        'block_pegase/username',
-        get_string('username', 'block_pegase'),
-        '',
-        ''
-    ));
+    // $settings->add(new admin_setting_configtext(
+    //     'block_pegase/username',
+    //     get_string('username', 'block_pegase'),
+    //     '',
+    //     ''
+    // ));
 
-    $settings->add(new admin_setting_configpasswordunmask(
-        'block_pegase/password',
-        get_string('password', 'block_pegase'),
-        '',
-        ''
-    ));
+    // $settings->add(new admin_setting_configpasswordunmask(
+    //     'block_pegase/password',
+    //     get_string('password', 'block_pegase'),
+    //     '',
+    //     ''
+    // ));
 }

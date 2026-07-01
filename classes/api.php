@@ -54,14 +54,47 @@ class api {
      *
      * @throws \moodle_exception If required settings are missing
      */
-    public function __construct() {
-        $this->authurl  = get_config('block_pegase', 'authurl');
-        $this->apiurl   = get_config('block_pegase', 'apiurl');
-        $this->odfurl   = get_config('block_pegase', 'odfurl');
-        $this->username = get_config('block_pegase', 'username');
-        $this->password = get_config('block_pegase', 'password');
+    // OLD VERSION : all settings in block_pegase !!!!
+    // public function __construct() {
+    //     $this->authurl  = get_config('block_pegase', 'authurl');
+    //     $this->apiurl   = get_config('block_pegase', 'apiurl');
+    //     $this->odfurl   = get_config('block_pegase', 'odfurl');
+    //     $this->username = get_config('block_pegase', 'username');
+    //     $this->password = get_config('block_pegase', 'password');
 
-        if (empty($this->authurl) || empty($this->apiurl) || empty($this->odfurl) || empty($this->username) || empty($this->password)) {
+    //     if (empty($this->authurl) || empty($this->apiurl) || empty($this->odfurl) || empty($this->username) || empty($this->password)) {
+    //         throw new \moodle_exception('invalidtoken', 'block_pegase');
+    //     }
+    // }
+
+    // NEW VERSION : load credentials from active wsscol_scolapp of type pegase, to avoid duplication and desync between block settings 
+    // and enrolment plugin settings.
+    public function __construct() {
+        global $DB;
+
+        // Retrieve credentials from the active PEGASE wsscol scolarapp instead of duplicating them in block_pegase settings
+        $scolarapp = $DB->get_record_select(
+            'enrol_wsscol_scolapps',
+            "type = 'pegase' AND status = 1",
+            [],
+            '*',
+            IGNORE_MULTIPLE // If multiple active scolarapps, take the first one !
+        );
+
+        if (!$scolarapp) {
+            throw new \moodle_exception('invalidtoken', 'block_pegase');
+        }
+
+        $this->authurl  = $scolarapp->authurl ?? '';
+        $this->apiurl   = rtrim($scolarapp->wshost, '/')
+                        . (!empty($scolarapp->baseurl) ? '/' . ltrim($scolarapp->baseurl, '/') : '');
+        $this->username = $scolarapp->wsuser     ?? '';
+        $this->password = $scolarapp->wspassword ?? '';
+
+        // ODF URL stays in block_pegase settings — it's specific to block_pegase
+        $this->odfurl = get_config('block_pegase', 'odfurl');
+
+        if (empty($this->authurl) || empty($this->apiurl) || empty($this->username) || empty($this->password)) {
             throw new \moodle_exception('invalidtoken', 'block_pegase');
         }
     }
