@@ -54,18 +54,6 @@ class api {
      *
      * @throws \moodle_exception If required settings are missing
      */
-    // OLD VERSION : all settings in block_pegase !!!!
-    // public function __construct() {
-    //     $this->authurl  = get_config('block_pegase', 'authurl');
-    //     $this->apiurl   = get_config('block_pegase', 'apiurl');
-    //     $this->odfurl   = get_config('block_pegase', 'odfurl');
-    //     $this->username = get_config('block_pegase', 'username');
-    //     $this->password = get_config('block_pegase', 'password');
-
-    //     if (empty($this->authurl) || empty($this->apiurl) || empty($this->odfurl) || empty($this->username) || empty($this->password)) {
-    //         throw new \moodle_exception('invalidtoken', 'block_pegase');
-    //     }
-    // }
 
     // NEW VERSION : load credentials from active wsscol_scolapp of type pegase, to avoid duplication and desync between block settings 
     // and enrolment plugin settings.
