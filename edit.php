@@ -53,17 +53,24 @@ if (empty($periods)) {
 }
 
 // Form data.
-$action    = optional_param('action', '', PARAM_ALPHA);
-$code_ec   = optional_param('code_ec', '', PARAM_ALPHANUMEXT);
-$periode   = optional_param('periode', '', PARAM_ALPHANUMEXT);
-$confirmed = optional_param('confirmed', 0, PARAM_INT);
-$title     = optional_param('title', '', PARAM_TEXT);
+$action        = optional_param('action', '', PARAM_ALPHA);
+$code_ec       = optional_param('code_ec', '', PARAM_ALPHANUMEXT);
+$periode       = optional_param('periode', '', PARAM_ALPHANUMEXT);
+$confirmed     = optional_param('confirmed', 0, PARAM_INT);
+$title         = optional_param('title', '', PARAM_TEXT);
+// Enrolment mode requested by the teacher (null if not posted). Validated by block_pegase_resolve_mode().
+$requestedmode = optional_param('mode', null, PARAM_INT);
 
-$students        = [];
-$object_type     = '';
+// Every action posted by our forms carries a sesskey.
+if ($action !== '') {
+    require_sesskey();
+}
+
+$students          = [];
+$object_type       = '';
 $object_type_label = '';
-$search_done     = false;
-$error           = '';
+$search_done       = false;
+$error             = '';
 
 // Action : search students.
 if ($action === 'search' && !empty($code_ec) && !empty($periode)) {
@@ -87,6 +94,8 @@ if ($action === 'search' && !empty($code_ec) && !empty($periode)) {
 
 // Action : confirm and create enrol_wsscol instance.
 if ($action === 'confirm' && $confirmed && !empty($code_ec) && !empty($periode)) {
+    $courseurl = new moodle_url('/course/view.php', ['id' => $courseid]);
+
     // Check enrol_wsscol is available.
     $wsscol_plugin = enrol_get_plugin('wsscol');
     if (!$wsscol_plugin) {
@@ -121,10 +130,33 @@ if ($action === 'confirm' && $confirmed && !empty($code_ec) && !empty($periode))
 
     if ($existing) {
         redirect(
-            new moodle_url('/course/view.php', ['id' => $courseid]),
+            $courseurl,
             get_string('alreadyenrolled', 'block_pegase'),
             null,
             \core\output\notification::NOTIFY_WARNING
+        );
+    }
+
+    // Enrolment mode: 0 = direct, 1 = cohort. Falls back to the default setting.
+    $mode = block_pegase_resolve_mode($requestedmode);
+
+    // Never create a cohort or an enrolment method for nothing: re-check on the server side.
+    if ($wsscol_plugin->count_enrollable_users((int) $scolarapp_id, $code_ec) === 0) {
+        redirect(
+            $courseurl,
+            get_string('nostudentstoenrol', 'block_pegase'),
+            null,
+            \core\output\notification::NOTIFY_WARNING
+        );
+    }
+
+    // Cohort mode relies on the native enrol_cohort plugin.
+    if ($mode === 1 && !enrol_is_enabled('cohort')) {
+        redirect(
+            $courseurl,
+            get_string('cohortdisabled', 'block_pegase'),
+            null,
+            \core\output\notification::NOTIFY_ERROR
         );
     }
 
@@ -135,10 +167,11 @@ if ($action === 'confirm' && $confirmed && !empty($code_ec) && !empty($periode))
         'customchar3' => $periode,
         'customint2'  => $scolarapp_id,
         'customint3'  => 1,
+        'customint4'  => $mode,
         'status'      => ENROL_INSTANCE_ENABLED,
     ]);
     redirect(
-        new moodle_url('/course/view.php', ['id' => $courseid]),
+        $courseurl,
         get_string('instancecreated', 'block_pegase'),
         null,
         \core\output\notification::NOTIFY_SUCCESS
@@ -258,6 +291,9 @@ if ($search_done) {
             ];
             $table->attributes['class'] = 'table table-striped table-hover';
 
+            // Number of students that already have a Moodle account.
+            $withaccount = 0;
+
             foreach ($students as $student) {
                 $code = $student['codeApprenant'];
 
@@ -266,6 +302,10 @@ if ($search_done) {
                     ['idnumber' => $code],
                     'id, firstname, lastname'
                 );
+
+                if ($moodleuser) {
+                    $withaccount++;
+                }
 
                 $account_cell = $moodleuser
                     ? html_writer::tag('span', 'Compte Moodle OK', ['class' => 'text-success'])
@@ -281,28 +321,60 @@ if ($search_done) {
 
             echo html_writer::table($table);
 
-            // Confirmation form.
-            ?>
-            <form method="post" action="<?php echo $PAGE->url; ?>">
-                <input type="hidden" name="sesskey"   value="<?php echo sesskey(); ?>">
-                <input type="hidden" name="courseid"  value="<?php echo $courseid; ?>">
-                <input type="hidden" name="action"    value="confirm">
-                <input type="hidden" name="confirmed" value="1">
-                <input type="hidden" name="code_ec"   value="<?php echo s($code_ec); ?>">
-                <input type="hidden" name="periode"   value="<?php echo s($periode); ?>">
-                <input type="hidden" name="title"     value="<?php echo s($title); ?>">
+            if ($withaccount === 0) {
+                // Students exist in PEGASE but none can be enrolled yet: offer nothing to confirm.
+                echo $OUTPUT->notification(
+                    get_string('nostudentstoenrol', 'block_pegase'),
+                    \core\output\notification::NOTIFY_WARNING
+                );
+            } else {
+                $defaultmode = (int) get_config('block_pegase', 'defaultmode');
 
-                <div class="d-flex gap-2 mt-3">
-                    <button type="submit" class="btn btn-success">
-                        <?php echo get_string('confirmenrol', 'block_pegase'); ?>
-                    </button>
-                    <a href="<?php echo new moodle_url('/course/view.php', ['id' => $courseid]); ?>"
-                       class="btn btn-secondary">
-                        <?php echo get_string('cancel', 'block_pegase'); ?>
-                    </a>
-                </div>
-            </form>
-            <?php
+                // Confirmation form.
+                ?>
+                <form method="post" action="<?php echo $PAGE->url; ?>">
+                    <input type="hidden" name="sesskey"   value="<?php echo sesskey(); ?>">
+                    <input type="hidden" name="courseid"  value="<?php echo $courseid; ?>">
+                    <input type="hidden" name="action"    value="confirm">
+                    <input type="hidden" name="confirmed" value="1">
+                    <input type="hidden" name="code_ec"   value="<?php echo s($code_ec); ?>">
+                    <input type="hidden" name="periode"   value="<?php echo s($periode); ?>">
+                    <input type="hidden" name="title"     value="<?php echo s($title); ?>">
+
+                    <?php if (get_config('block_pegase', 'allowmodechoice')) : ?>
+                        <fieldset class="mb-3">
+                            <legend class="fs-6 fw-bold">
+                                <?php echo get_string('modelabel', 'block_pegase'); ?>
+                            </legend>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="mode" id="mode-direct"
+                                       value="0" <?php echo ($defaultmode === 0) ? 'checked' : ''; ?>>
+                                <label class="form-check-label" for="mode-direct">
+                                    <?php echo get_string('mode_direct', 'block_pegase'); ?>
+                                </label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="mode" id="mode-cohort"
+                                       value="1" <?php echo ($defaultmode === 1) ? 'checked' : ''; ?>>
+                                <label class="form-check-label" for="mode-cohort">
+                                    <?php echo get_string('mode_cohort', 'block_pegase'); ?>
+                                </label>
+                            </div>
+                        </fieldset>
+                    <?php endif; ?>
+
+                    <div class="d-flex gap-2 mt-3">
+                        <button type="submit" class="btn btn-success">
+                            <?php echo get_string('confirmenrol', 'block_pegase'); ?>
+                        </button>
+                        <a href="<?php echo new moodle_url('/course/view.php', ['id' => $courseid]); ?>"
+                           class="btn btn-secondary">
+                            <?php echo get_string('cancel', 'block_pegase'); ?>
+                        </a>
+                    </div>
+                </form>
+                <?php
+            }
         }
    // }
 }

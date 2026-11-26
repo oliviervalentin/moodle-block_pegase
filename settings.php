@@ -46,6 +46,33 @@ if ($hassiteconfig) {
         'https://odf.test-umlp.pc-scol.fr/api/odf/ext/v1'
     ));
 
+    $settings->add(new admin_setting_configtext(
+        'block_pegase/selectabletypes',
+        get_string('selectabletypes', 'block_pegase'),
+        get_string('selectabletypes_desc', 'block_pegase'),
+        'UE,EC',
+        PARAM_RAW_TRIMMED
+    ));
+
+    // Values: 0 = direct enrolment, 1 = cohort synchronisation (see enrol_wsscol MODE_* constants).
+    $settings->add(new admin_setting_configselect(
+        'block_pegase/defaultmode',
+        get_string('defaultmode', 'block_pegase'),
+        get_string('defaultmode_desc', 'block_pegase'),
+        0,
+        [
+            0 => get_string('mode_direct', 'block_pegase'),
+            1 => get_string('mode_cohort', 'block_pegase'),
+        ]
+    ));
+
+    $settings->add(new admin_setting_configcheckbox(
+        'block_pegase/allowmodechoice',
+        get_string('allowmodechoice', 'block_pegase'),
+        get_string('allowmodechoice_desc', 'block_pegase'),
+        1
+    ));
+
     // $settings->add(new admin_setting_configtext(
     //     'block_pegase/codestructure',
     //     get_string('codestructure', 'block_pegase'),

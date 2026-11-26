@@ -41,6 +41,17 @@ $string['username']             = 'API username';
 $string['password']             = 'API password';
 $string['wsscol_scolarapp_id']      = 'PEGASE scolarapp ID';
 $string['wsscol_scolarapp_id_desc'] = 'ID of the PEGASE scolarapp in enrol_wsscol.';
+$string['selectabletypes'] = 'Selectable node types';
+$string['selectabletypes_desc'] = 'Comma-separated list of formation tree node types (as shown in the badges, e.g. UE, EC, BLOC) that may hold enrolled students. Other nodes remain visible for navigation but can\'t be selected. Leave empty to allow all nodes.';
+$string['defaultmode'] = 'Default enrolment mode';
+$string['defaultmode_desc'] = 'Mode used when a teacher creates an enrolment method from PEGASE.';
+$string['mode_direct'] = 'Direct enrolment';
+$string['mode_cohort'] = 'Cohort synchronisation';
+$string['allowmodechoice'] = 'Let teachers choose the mode';
+$string['allowmodechoice_desc'] = 'If disabled, the default mode is always used.';
+$string['modelabel'] = 'Enrolment mode';
+$string['nostudentstoenrol'] = 'None of the students found has a Moodle account yet, so no enrolment method was created. Please try again later.';
+$string['cohortdisabled'] = 'Cohort synchronisation requires the "Cohort sync" enrolment plugin to be enabled. Ask your administrator.';
 
 // Block content
 $string['activemethods']        = 'Courses enrolled in this class';

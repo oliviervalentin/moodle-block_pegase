@@ -41,6 +41,17 @@ $string['username']             = 'Identifiant API';
 $string['password']             = 'Mot de passe API';
 $string['wsscol_scolarapp_id']      = 'ID de la scolarapp PEGASE';
 $string['wsscol_scolarapp_id_desc'] = 'ID de la scolarapp PEGASE dans enrol_wsscol.';
+$string['selectabletypes'] = 'Types de noeuds sélectionnables';
+$string['selectabletypes_desc'] = 'Liste, séparée par des virgules, des types de nœuds de l\'arbre (tels qu\'affichés dans les badges, ex. UE, EC, BLOC) pouvant porter des inscrits. Les autres noeuds restent visibles pour la navigation mais ne sont pas sélectionnables. Laisser vide pour tout autoriser.';
+$string['defaultmode'] = 'Mode d\'inscription par défaut';
+$string['defaultmode_desc'] = 'Mode utilisé quand un enseignant crée une méthode d\'inscription depuis PEGASE.';
+$string['mode_direct'] = 'Inscription directe';
+$string['mode_cohort'] = 'Synchronisation de cohorte';
+$string['allowmodechoice'] = 'Laisser l\'enseignant choisir le mode';
+$string['allowmodechoice_desc'] = 'Si désactivé, le mode par défaut est toujours utilisé.';
+$string['modelabel'] = 'Mode d\'inscription';
+$string['nostudentstoenrol'] = 'Aucun des étudiants trouvés n\'a encore de compte Moodle : aucune méthode d\'inscription n\'a été créée. Réessayez plus tard.';
+$string['cohortdisabled'] = 'La synchronisation de cohorte nécessite que le plugin d\'inscription « Synchronisation des cohortes » soit activé. Contactez votre administrateur.';
 
 // Block content
 $string['activemethods']        = 'Matières inscrites dans ce cours';

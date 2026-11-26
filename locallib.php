@@ -80,3 +80,28 @@ function block_pegase_get_periods(): array {
         return $periods;
     }
 }
+
+/**
+ * Returns the node types allowed to hold enrolled students.
+ *
+ * @return string[] Upper-case type codes; empty array means "all nodes selectable".
+ */
+function block_pegase_get_selectable_types(): array {
+    $raw = (string) get_config('block_pegase', 'selectabletypes');
+    $types = array_filter(array_map('trim', explode(',', strtoupper($raw))));
+    return array_values($types);
+}
+
+/**
+ * Resolves the enrolment mode to use.
+ *
+ * @param int|null $requested Mode posted by the teacher, null if none.
+ * @return int 0 = direct, 1 = cohort.
+ */
+function block_pegase_resolve_mode(?int $requested): int {
+    $default = (int) get_config('block_pegase', 'defaultmode');
+    if (!get_config('block_pegase', 'allowmodechoice') || $requested === null) {
+        return $default;
+    }
+    return $requested === 1 ? 1 : 0;
+}
