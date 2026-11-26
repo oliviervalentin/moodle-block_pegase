@@ -224,6 +224,7 @@ $strings = [
 const AJAX_URL = '<?php echo $ajaxurl; ?>';
 const SESSKEY  = '<?php echo $sesskey; ?>';
 const LANG = <?php echo json_encode($strings); ?>;
+const SELECTABLE_TYPES = <?php echo json_encode(block_pegase_get_selectable_types()); ?>;
 
 // Specific helper functions for this page.
 
@@ -360,24 +361,38 @@ function renderTree(node) {
 function buildTreeHtml(node, depth) {
     if (!node) return '';
 
-    const type    = node.type || '';
-    const code    = node.code || '';
-    const label   = node.libelle || '';
     const enfants = node.enfants || [];
 
-    // All nodes are clickable to load students
-    const clickable = '<button type="button" class="btn btn-sm btn-outline-success ms-1" '
-                    + 'onclick="loadStudents(\'' + escapeHtml(code) + '\', \''
-                    + escapeHtml(label) + '\')" '
-                    + 'title="Voir les étudiants"><i class="fa fa-users me-1"></i> '
-                    + '<strong>' + escapeHtml(code) + '</strong> — '
-                    + escapeHtml(label)
-                    + '</button>';
+    // Grouping nodes (classe G) are structural only:
+    // hide the node itself, keep its children at the same depth.
+    if (node.classe === 'G') {
+        return enfants
+            .map(enfant => buildTreeHtml(enfant.objetMaquette || enfant, depth))
+            .join('');
+    }
+
+    const type  = node.type || '';
+    const code  = node.code || '';
+    const label = node.libelle || '';
+
+    // Only nodes whose type may hold students get a button; others are navigation only.
+    const clickable = isSelectable(node)
+        ? '<button type="button" class="btn btn-sm btn-outline-success ms-1" '
+            + 'onclick="loadStudents(\'' + escapeHtml(code) + '\', \''
+            + escapeHtml(label) + '\')" '
+            + 'title="Voir les étudiants"><i class="fa fa-users me-1"></i> '
+            + '<strong>' + escapeHtml(code) + '</strong> — '
+            + escapeHtml(label)
+            + '</button>'
+        : '<span class="pegase-node-structural ms-1">'
+            + '<strong>' + escapeHtml(code) + '</strong> — '
+            + escapeHtml(label)
+            + '</span>';
 
     // Leaf node — just the clickable button
     if (enfants.length === 0) {
         return '<div class="py-1" style="padding-left:' + (depth * 20) + 'px">'
-             + getTypeBadge(type) + clickable
+             + getTypeBadge(node) + clickable
              + '</div>';
     }
 
@@ -389,7 +404,7 @@ function buildTreeHtml(node, depth) {
     // Toggle button to expand/collapse
     html += '<button class="btn btn-sm btn-link text-start p-0 text-decoration-none me-1" '
           + 'type="button" onclick="toggleNode(\'' + node_id + '\', this)">'
-          + '<i class="fa fa-chevron-right me-1"></i> ' + getTypeBadge(type)
+          + '<i class="fa fa-chevron-right me-1"></i> ' + getTypeBadge(node)
           + '</button>';
 
     // Clickable button for this node
@@ -406,13 +421,17 @@ function buildTreeHtml(node, depth) {
     return html;
 }
 
-function getTypeBadge(type) {
+function getTypeBadge(node) {
+    const type = node.type || '';
     const badges = {
         'SEMESTRE': '<span class="badge bg-primary me-1">SEM</span>',
         'UE':       '<span class="badge bg-info text-dark me-1">UE</span>',
         'EC':       '<span class="badge bg-success me-1">EC</span>',
     };
-    return badges[type] || '<span class="badge bg-secondary me-1">' + (type || '?') + '</span>';
+    if (badges[type]) return badges[type];
+    if (type) return '<span class="badge bg-secondary me-1">' + escapeHtml(type) + '</span>';
+    if (node.classe === 'F') return '<span class="badge bg-dark me-1">FORMATION</span>';
+    return '<span class="badge bg-light text-dark border me-1">' + escapeHtml(node.classe || '?') + '</span>';
 }
 
 function toggleNode(nodeId, btn) {
@@ -427,6 +446,14 @@ function toggleNode(nodeId, btn) {
         : 'fa fa-chevron-right me-1';
 }
 
+// Empty list means every node is selectable.
+function isSelectable(node) {
+    if (!SELECTABLE_TYPES.length) {
+        return true;
+    }
+    return SELECTABLE_TYPES.includes((node.type || '').toUpperCase());
+}
+
 // =========================================================================
 // STEP 3 : LOAD STUDENTS
 // =========================================================================
@@ -439,8 +466,6 @@ async function loadStudents(code_ec, label) {
     document.getElementById('students-card').classList.remove('d-none');
     document.getElementById('students-ec-name').textContent = code_ec + ' — ' + label;
     document.getElementById('confirm-form').classList.add('d-none');
-    //('students-list');
-    // document.getElementById('students-card').scrollIntoView({ behavior: 'smooth' });
     scrollToElement('students-card');
 
     try {
